@@ -1,0 +1,247 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Video Publisher — YouTube Shorts & TikTok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="page-bg"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4.5L19 12L7 19.5V4.5Z" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <p class="brand-name">Video Publisher</p>
+          <p class="brand-sub">Загрузка ролика → публикация в YouTube Shorts и TikTok</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="serverBadge" class="badge badge-muted">Проверка подключений…</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-main">
+        <div class="panel-head">
+          <p class="eyebrow">Новая публикация</p>
+          <h1>Загрузите видео и опубликуйте его</h1>
+          <p class="lead">Выберите платформы, укажите название и описание с хэштегами — приложение само подготовит и отправит публикацию.</p>
+        </div>
+
+        <form id="publishForm" class="form" novalidate>
+          <!-- VIDEO UPLOAD -->
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="videoInput">Видеоролик <span class="req">*</span></label>
+              <span class="field-hint">MP4, MOV, WEBM, MKV</span>
+            </div>
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Выберите или перетащите видеофайл">
+              <input id="videoInput" name="video" type="file" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v" class="dropzone-input" />
+              <div class="dropzone-idle" id="dropzoneIdle">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </div>
+                <p class="dropzone-title">Перетащите видео сюда или <span class="link-inline">выберите файл</span></p>
+                <p class="dropzone-sub">Поддерживаются вертикальные ролики для Shorts и TikTok</p>
+              </div>
+              <div class="dropzone-file" id="dropzoneFile" hidden>
+                <div class="file-thumb" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 4.5L19 12L7 19.5V4.5Z" fill="currentColor"/></svg>
+                </div>
+                <div class="file-meta">
+                  <p class="file-name" id="fileName">—</p>
+                  <p class="file-size" id="fileSize">—</p>
+                </div>
+                <button type="button" class="btn-ghost btn-small" id="removeFileBtn">Убрать</button>
+              </div>
+            </div>
+            <video id="videoPreview" class="video-preview" controls hidden></video>
+          </div>
+
+          <!-- TITLE -->
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="titleInput">Название <span class="req">*</span></label>
+              <span class="char-counter" id="titleCounter"><span id="titleCount">0</span> / 100</span>
+            </div>
+            <textarea id="titleInput" name="title" class="input input-title" rows="3" placeholder="Введите название ролика (для YouTube Shorts — не менее 100 символов)" maxlength="200" required></textarea>
+            <div class="field-foot">
+              <p class="field-hint" id="titleHint">
+                <span class="hint-dot" id="titleHintDot"></span>
+                <span id="titleHintText">Для YouTube Shorts название должно быть не менее 100 символов. Рекомендуется ровно 100 (лимит YouTube).</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="descInput">Описание <span class="req">*</span></label>
+              <span class="field-hint">Добавьте хэштеги — они будут выбраны автоматически</span>
+            </div>
+            <textarea id="descInput" name="description" class="input input-desc" rows="6" placeholder="Опишите ролик и добавьте хэштеги, например:&#10;&#10;Этот ролик про ...&#10;&#10;#shorts #viral #тренд #fyp" required></textarea>
+          </div>
+
+          <!-- HASHTAGS -->
+          <div class="field">
+            <div class="field-label-row">
+              <div class="field-label-wrap">
+                <span class="field-label">Хэштеги</span>
+                <span class="pill-count" id="hashtagCountPill">0</span>
+              </div>
+              <div class="field-actions">
+                <button type="button" class="btn-ghost btn-small" id="selectAllTagsBtn">Выбрать все</button>
+                <button type="button" class="btn-ghost btn-small" id="clearTagsBtn">Снять выбор</button>
+              </div>
+            </div>
+            <p class="field-hint field-hint-block">Хэштеги находятся автоматически из названия и описания. Все найденные хэштеги выбраны по умолчанию и будут добавлены к публикации.</p>
+            <div id="hashtagsWrap" class="hashtags-wrap">
+              <p class="hashtags-empty" id="hashtagsEmpty">Пока нет хэштегов. Добавьте их в описание (например, <span class="tag-sample">#shorts</span> <span class="tag-sample">#viral</span>).</p>
+              <div id="hashtagsList" class="hashtags-list"></div>
+            </div>
+            <div class="manual-tag-row">
+              <input id="manualTagInput" class="input input-tag" type="text" placeholder="Добавить хэштег вручную (например, travel)" />
+              <button type="button" class="btn-secondary" id="addTagBtn">Добавить</button>
+            </div>
+          </div>
+
+          <!-- PLATFORMS -->
+          <div class="field">
+            <div class="field-label-row">
+              <span class="field-label">Куда опубликовать <span class="req">*</span></span>
+              <span class="field-hint">Можно выбрать обе платформы</span>
+            </div>
+            <div class="platforms">
+              <label class="platform-card" id="platformYoutubeCard">
+                <input type="checkbox" name="platform" value="youtube" id="platformYoutube" class="platform-check" checked />
+                <span class="platform-card-inner">
+                  <span class="platform-top">
+                    <span class="platform-icon platform-icon-yt" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M23 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C19.2 5.1 12 5.1 12 5.1s-7.2 0-8.8.4a2.5 2.5 0 0 0-1.8 1.8C1 7.8 1 11 1 11s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8c1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.7.4-4.7Z" fill="currentColor"/><path d="m9.8 14.8 5.8-3.3-5.8-3.3v6.6Z" fill="#fff"/></svg>
+                    </span>
+                    <span class="platform-checkmark" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                  </span>
+                  <span class="platform-name">YouTube Shorts</span>
+                  <span class="platform-desc">Публикация вертикального ролика в Shorts. Требуется название от 100 символов.</span>
+                  <span class="platform-status" id="ytStatusText">Статус: проверка…</span>
+                </span>
+              </label>
+
+              <label class="platform-card" id="platformTiktokCard">
+                <input type="checkbox" name="platform" value="tiktok" id="platformTiktok" class="platform-check" checked />
+                <span class="platform-card-inner">
+                  <span class="platform-top">
+                    <span class="platform-icon platform-icon-tt" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 7.5a4.5 4.5 0 0 1-3.3-1.6V15a6 6 0 1 1-6-6c.3 0 .7 0 1 .1V12a2.8 2.8 0 1 0 2 2.7V2h3a4.5 4.5 0 0 0 3.3 4.1V7.5Z"/></svg>
+                    </span>
+                    <span class="platform-checkmark" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                  </span>
+                  <span class="platform-name">TikTok</span>
+                  <span class="platform-desc">Публикация видео в TikTok с описанием и всеми выбранными хэштегами.</span>
+                  <span class="platform-status" id="ttStatusText">Статус: проверка…</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ERRORS -->
+          <div id="formErrors" class="form-errors" aria-live="polite" hidden></div>
+
+          <!-- ACTIONS -->
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="publishBtn">
+              <span class="btn-primary-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </span>
+              <span id="publishBtnText">Опубликовать</span>
+            </button>
+            <p class="actions-note">Перед публикацией приложение проверит название, хэштеги и выбранные платформы.</p>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel panel-side">
+        <div class="side-block">
+          <p class="side-title">Подключение аккаунтов</p>
+          <p class="side-text">Для реальной автопубликации подключите аккаунты. Настройки ключей хранятся в <code>.env</code>.</p>
+
+          <div class="connect-card">
+            <div class="connect-card-top">
+              <div>
+                <p class="connect-name">YouTube</p>
+                <p class="connect-status" id="ytConnectStatus">Не подключён</p>
+              </div>
+              <span class="status-dot" id="ytDot"></span>
+            </div>
+            <button type="button" class="btn-secondary btn-block" id="connectYoutubeBtn">Подключить YouTube</button>
+          </div>
+
+          <div class="connect-card">
+            <div class="connect-card-top">
+              <div>
+                <p class="connect-name">TikTok</p>
+                <p class="connect-status" id="ttConnectStatus">Не подключён</p>
+              </div>
+              <span class="status-dot" id="ttDot"></span>
+            </div>
+            <button type="button" class="btn-secondary btn-block" id="connectTiktokBtn">Подключить TikTok</button>
+          </div>
+
+          <button type="button" class="btn-ghost btn-block" id="refreshStatusBtn">Обновить статус</button>
+        </div>
+
+        <div class="side-block">
+          <p class="side-title">Проверка перед публикацией</p>
+          <ul class="checklist" id="checklist">
+            <li class="check-item" id="checkVideo"><span class="check-icon"></span><span>Видео загружено</span></li>
+            <li class="check-item" id="checkTitle"><span class="check-icon"></span><span>Название заполнено</span></li>
+            <li class="check-item" id="checkTitleLen"><span class="check-icon"></span><span>Название для YouTube ≥ 100 символов</span></li>
+            <li class="check-item" id="checkDesc"><span class="check-icon"></span><span>Описание заполнено</span></li>
+            <li class="check-item" id="checkTags"><span class="check-icon"></span><span>Есть хэштеги (все выбраны)</span></li>
+            <li class="check-item" id="checkPlatform"><span class="check-icon"></span><span>Выбрана платформа</span></li>
+          </ul>
+        </div>
+
+        <div class="side-block side-block-note">
+          <p class="side-title">Важно</p>
+          <ul class="note-list">
+            <li><strong>YouTube:</strong> публикуются только ролики как Shorts. В описание автоматически добавляется <code>#Shorts</code>, если его нет.</li>
+            <li><strong>Название:</strong> по вашему правилу приложение требует минимум 100 символов. У YouTube лимит названия — 100 символов, поэтому лучше сделать ровно 100.</li>
+            <li><strong>Хэштеги:</strong> все найденные хэштеги выбираются автоматически и включаются в публикацию.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <section class="panel panel-results" id="resultsPanel" hidden>
+      <div class="panel-head panel-head-row">
+        <div>
+          <p class="eyebrow">Результат</p>
+          <h2>Статус публикации</h2>
+        </div>
+        <button type="button" class="btn-ghost btn-small" id="clearResultsBtn">Очистить</button>
+      </div>
+      <div id="resultsBody" class="results-body"></div>
+    </section>
+
+    <footer class="footer">
+      <p>Video Publisher · локальное приложение · <span class="muted">настройте <code>.env</code> для подключения API</span></p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
